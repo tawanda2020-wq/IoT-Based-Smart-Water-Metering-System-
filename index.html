@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Water Metering System — Demo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<style>
+/* ─── RESET & VARIABLES ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg:        #070d19;
+    --surface:   #0d1626;
+    --surface2:  #111d30;
+    --border:    rgba(56,189,248,0.10);
+    --accent:    #38bdf8;
+    --accent2:   #fb923c;
+    --green:     #34d399;
+    --purple:    #a78bfa;
+    --red:       #f87171;
+    --yellow:    #fbbf24;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius:    12px;
+    --radius-sm: 8px;
+    --shadow:    0 4px 24px rgba(0,0,0,0.5);
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ─── LOGIN MODAL ─── */
+.modal {
+    position: fixed; inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(7,13,25,0.92);
+    backdrop-filter: blur(8px);
+}
+.modal-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow), 0 0 60px rgba(56,189,248,0.06);
+}
+.modal-logo {
+    text-align: center;
+    margin-bottom: 32px;
+}
+.drop-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 20px rgba(56,189,248,0.5));
+}
+.modal-logo h1 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+}
+.modal-logo p { color: var(--muted); margin-top: 6px; font-size: 13px; }
+.field-group { margin-bottom: 16px; }
+.field-group label {
+    display: block; margin-bottom: 6px;
+    font-size: 12px; font-weight: 500;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.field-group input {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text); font-family: var(--font-body); font-size: 14px;
+    outline: none; transition: border-color .2s;
+}
+.field-group input:focus { border-color: var(--accent); }
+.login-hint {
+    text-align: center; margin-top: 16px;
+    font-size: 12px; color: var(--muted);
+}
+.login-error {
+    margin-top: 10px; padding: 10px 14px;
+    background: rgba(248,113,113,0.10);
+    border: 1px solid rgba(248,113,113,0.30);
+    border-radius: var(--radius-sm);
+    color: var(--red); font-size: 13px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 18px;
+    border: none; border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #7dd3fc; }
+.btn-block { width: 100%; justify-content: center; padding: 12px; }
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid transparent;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-lg { padding: 14px 28px; font-size: 15px; }
+.btn-success { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+.btn-success:hover { background: rgba(52,211,153,0.25); }
+.btn-danger  { background: rgba(248,113,113,0.15); color: var(--red);   border: 1px solid rgba(248,113,113,0.3); }
+.btn-danger:hover  { background: rgba(248,113,113,0.25); }
+.btn-warning { background: rgba(251,191,36,0.12); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); }
+.btn-warning:hover { background: rgba(251,191,36,0.22); }
+.btn-icon { justify-content: center; }
+
+/* ─── WELCOME / LANDING ─── */
+.top-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,13,25,0.8);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 50;
+}
+.nav-brand, .dash-brand {
+    display: flex; align-items: center; gap: 10px;
+}
+.brand-drop { font-size: 22px; filter: drop-shadow(0 0 10px rgba(56,189,248,0.5)); }
+.brand-name { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: #fff; }
+.demo-badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(251,191,36,0.15); color: var(--yellow);
+    border: 1px solid rgba(251,191,36,0.35);
+}
+
+.hero {
+    padding: 80px 32px 60px;
+    max-width: 1100px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 32px;
+    position: relative;
+}
+.hero-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(56,189,248,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 70%, rgba(167,139,250,0.05) 0%, transparent 70%);
+}
+.hero-badge {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid rgba(56,189,248,0.25);
+    color: var(--accent); background: rgba(56,189,248,0.08);
+}
+.hero-title {
+    font-family: var(--font-head);
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800; line-height: 1.1;
+    color: #fff;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-sub { max-width: 520px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.hero-features {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+}
+.feat-pill {
+    padding: 8px 16px; border-radius: 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13px; color: var(--text);
+}
+.feature-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px; width: 100%; margin-top: 16px;
+}
+.feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+    text-align: left; transition: border-color .2s;
+}
+.feature-card:hover { border-color: rgba(56,189,248,0.3); }
+.fc-icon { font-size: 28px; margin-bottom: 12px; }
+.feature-card h3 { font-family: var(--font-head); font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+.feature-card p { color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+/* ─── DASHBOARD HEADER ─── */
+.dash-header {
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,22,38,0.95);
+    backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 50;
+}
+.dash-header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px; gap: 16px;
+}
+.dash-status-bar {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 12px;
+}
+.sep { color: var(--border); }
+.last-update { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Connection indicators */
+.conn-indicator {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 500; padding: 4px 10px;
+    border-radius: 20px; border: 1px solid transparent;
+}
+.conn-indicator.online  { color: var(--green);  background: rgba(52,211,153,0.10); border-color: rgba(52,211,153,0.25); }
+.conn-indicator.offline { color: var(--red);    background: rgba(248,113,113,0.10); border-color: rgba(248,113,113,0.25); }
+.conn-indicator.warning { color: var(--yellow); background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.25); }
+.conn-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; flex-shrink: 0;
+}
+.conn-indicator.online  .conn-dot { animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+/* ─── MAIN ─── */
+.dash-main {
+    max-width: 1200px; margin: 0 auto;
+    padding: 24px 20px; display: flex; flex-direction: column; gap: 24px;
+}
+
+/* ─── KPI CARDS ─── */
+.kpi-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    position: relative; overflow: hidden;
+    transition: border-color .3s;
+}
+.kpi-card.source      { border-top: 2px solid rgba(56,189,248,0.5); }
+.kpi-card.destination { border-top: 2px solid rgba(251,146,60,0.5); }
+.kpi-card.differential{ border-top: 2px solid rgba(52,211,153,0.5); }
+.kpi-card.totals      { border-top: 2px solid rgba(167,139,250,0.5); }
+.kpi-card.leak-alert  { border-color: rgba(248,113,113,0.5) !important; animation: leakPulse 1.5s ease infinite; }
+@keyframes leakPulse { 0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.2);} 50%{box-shadow:0 0 20px 4px rgba(248,113,113,0.15);} }
+
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.kpi-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+}
+.kpi-badge {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+    padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+}
+.kpi-badge.success { background: rgba(52,211,153,0.15); color: var(--green); }
+.kpi-badge.offline { background: rgba(248,113,113,0.15); color: var(--red); }
+.kpi-badge.warning { background: rgba(251,191,36,0.12); color: var(--yellow); }
+.kpi-badge.online  { background: rgba(167,139,250,0.15); color: var(--purple); }
+.kpi-primary {
+    display: flex; align-items: baseline; gap: 6px;
+    margin-bottom: 8px;
+}
+.kpi-num {
+    font-family: var(--font-head);
+    font-size: 36px; font-weight: 800;
+    color: #fff; line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.kpi-unit { font-size: 13px; color: var(--muted); }
+.kpi-secondary { font-size: 12px; color: var(--muted); }
+.kpi-secondary strong { color: var(--text); }
+
+/* ─── CARD ─── */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+}
+.card-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; gap: 12px; flex-wrap: wrap;
+}
+.section-title {
+    font-family: var(--font-head);
+    font-size: 15px; font-weight: 700;
+    color: #fff;
+}
+.chart-legend-row {
+    display: flex; flex-wrap: wrap; gap: 12px;
+}
+.cl-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+}
+.cl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.chart-wrap { height: 260px; position: relative; }
+
+/* ─── TWO COL ─── */
+.two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+/* ─── CONTROLS ─── */
+.controls-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 20px;
+}
+.status-table { display: flex; flex-direction: column; gap: 2px; }
+.st-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 12px; border-radius: 6px;
+    font-size: 13px; color: var(--muted);
+    background: var(--bg);
+}
+.st-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+.st-row strong { color: var(--text); font-weight: 500; }
+
+/* ─── ALERTS ─── */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.no-alerts {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius-sm);
+}
+.alert-item {
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    background: var(--bg); border-left: 3px solid var(--muted);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.alert-item.high { border-left-color: var(--red); background: rgba(248,113,113,0.05); }
+.alert-item.medium { border-left-color: var(--yellow); }
+.alert-item.resolved { opacity: 0.45; }
+.alert-item h4 { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.alert-msg { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.alert-time { font-size: 11px; color: var(--muted); opacity: 0.7; }
+.btn-resolve {
+    flex-shrink: 0; padding: 5px 10px;
+    font-size: 11px; font-weight: 600; border-radius: 4px;
+    background: rgba(52,211,153,0.12); color: var(--green);
+    border: 1px solid rgba(52,211,153,0.3); cursor: pointer;
+    transition: background .2s;
+}
+.btn-resolve:hover { background: rgba(52,211,153,0.22); }
+
+/* ─── LEAK COUNTDOWN ─── */
+.leak-countdown {
+    margin-bottom: 14px; padding: 14px 16px;
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.25);
+    border-radius: var(--radius-sm);
+}
+.leak-countdown h4 { font-size: 13px; color: var(--yellow); margin-bottom: 8px; }
+.countdown-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.cd-num { font-size: 28px; font-family: var(--font-head); font-weight: 800; color: var(--yellow); }
+.cd-label { font-size: 12px; color: var(--muted); }
+.cd-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+.cd-bar {
+    height: 100%; background: var(--yellow); border-radius: 2px;
+    transition: width 1s linear;
+}
+
+/* ─── CONSUMPTION SUMMARY ─── */
+.consumption-summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px; margin-top: 20px;
+    background: var(--border); border-radius: var(--radius-sm); overflow: hidden;
+}
+.cs-item {
+    background: var(--bg); padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 4px;
+}
+.cs-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.cs-item strong { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: #fff; }
+
+/* ─── SELECT ─── */
+.select-control {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 10px; border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 12px; cursor: pointer; outline: none;
+}
+
+/* ─── TOAST ─── */
+.toast-container {
+    position: fixed; bottom: 24px; right: 24px;
+    display: flex; flex-direction: column; gap: 8px; z-index: 9999;
+}
+.toast {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-radius: var(--radius-sm);
+    min-width: 260px; max-width: 380px;
+    background: var(--surface2); border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    font-size: 13px; color: var(--text);
+    animation: toastIn 0.3s ease;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error   { border-left: 3px solid var(--red); }
+.toast.warning { border-left: 3px solid var(--yellow); }
+.toast.info    { border-left: 3px solid var(--accent); }
+@keyframes toastIn  { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(120%); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN MODAL ── -->
+<div id="loginModal" class="modal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+        <div class="modal-logo">
+            <div class="drop-icon">💧</div>
+            <h1>Smart Water<br/>Metering System</h1>
+            <p>Secure monitoring access</p>
+        </div>
+        <form id="loginForm" autocomplete="off">
+            <div class="field-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="admin" value="admin" required />
+            </div>
+            <div class="field-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" value="water2026" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Access Dashboard →</button>
+            <div id="loginError" class="login-error" style="display:none;"></div>
+        </form>
+        <p class="login-hint">Default: admin / water2026</p>
+    </div>
+</div>
+
+<!-- ── WELCOME SCREEN ── -->
+<div id="welcomeScreen" style="display:none;">
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <span class="brand-drop">💧</span>
+            <span class="brand-name">IoT-Smart Meter</span>
+        </div>
+        <button id="loginBtn" class="btn btn-outline">Login →</button>
+    </nav>
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-badge">IoT-Based Smart Metering</div>
+        <h1 class="hero-title">Water Distribution<br/><span class="accent">Monitoring System</span></h1>
+        <p class="hero-sub">Real-time flow monitoring, automated leak detection, and intelligent analytics for your water distribution pipeline.</p>
+        <button id="loginBtnHero" class="btn btn-primary btn-lg">Get Started →</button>
+        <div class="hero-features">
+            <div class="feat-pill">📊 Real-time Flow</div>
+            <div class="feat-pill">🚨 Leak Detection</div>
+            <div class="feat-pill">🔧 Remote Control</div>
+            <div class="feat-pill">📈 Analytics</div>
+        </div>
+        <div class="feature-cards">
+            <div class="feature-card"><div class="fc-icon">📡</div><h3>Live Monitoring</h3><p>Continuous measurement at both source and destination with 3-second update intervals via WebSocket.</p></div>
+            <div class="feature-card"><div class="fc-icon">🔍</div><h3>Leak Detection</h3><p>Mass-balance algorithm detects flow differentials beyond calibrated thresholds automatically.</p></div>
+            <div class="feature-card"><div class="fc-icon">⚡</div><h3>Remote Control</h3><p>Web-based pump on/off control with safety interlocks and leak-state warnings.</p></div>
+        </div>
+    </section>
+</div>
+
+<!-- ── MAIN DASHBOARD ── -->
+<div id="dashboard" style="display:none;">
+
+    <header class="dash-header">
+        <div class="dash-header-inner">
+            <div class="dash-brand">
+                <span class="brand-drop">💧</span>
+                <span class="brand-name">IoT-Smart Meter</span>
+                <span id="demoBadge" class="demo-badge">DEMO MODE</span>
+            </div>
+            <div class="dash-status-bar">
+                <span id="connectionStatus" class="conn-indicator online">
+                    <span class="conn-dot"></span>
+                    <span id="connText">ESP32 Online (Simulated)</span>
+                </span>
+                <span class="sep">|</span>
+                <span id="lastUpdateText" class="last-update">--:--:--</span>
+                <button id="logoutBtn" class="btn btn-ghost btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="dash-main">
+
+        <!-- KPI CARDS -->
+        <section class="kpi-section">
+            <div class="kpi-card source" id="sourceCard">
+                <div class="kpi-top">
+                    <div class="kpi-label">SOURCE FLOW</div>
+                    <div class="kpi-badge success" id="sourceStatus">Active</div>
+                </div>
+                <div class="kpi-primary">
+                    <span id="sourceFlowValue" class="kpi-num">12.48</span>
+                    <span class="kpi-unit">L/min</span>
+                </div>
+                <div class="kpi-secondary">Total: <strong id="sourceTotalValue">347.2</strong> L supplied</div>
+            </div>
+
+            <div class="kpi-card destination" id="destCard">
+                <div class="kpi-top">
+                    <div class="kpi-label">DESTINATION FLOW</div>
+                    <div class="kpi-badge success" id="destStatus">Active</div>
+                </div>
+                <div class="kpi-primary">
+                    <span id="destFlowValue" class="kpi-num">11.91</span>
+                    <span class="kpi-unit">L/min</span>
+                </div>
+                <div class="kpi-secondary">Total: <strong id="destTotalValue">331.5</strong> L delivered</div>
+            </div>
+
+            <div class="kpi-card differential" id="diffCard">
+                <div class="kpi-top">
+                    <div class="kpi-label">DIFFERENTIAL</div>
+                    <div class="kpi-badge success" id="diffStatus">Normal</div>
+                </div>
+                <div class="kpi-primary">
+                    <span id="flowDifferentialValue" class="kpi-num">0.57</span>
+                    <span class="kpi-unit">L/min</span>
+                </div>
+                <div class="kpi-secondary">
+                    Loss: <strong id="literDifferenceValue">15.7</strong> L
+                    (<span id="lossPercentageValue">4.5</span>%)
+                </div>
+            </div>
+
+            <div class="kpi-card totals">
+                <div class="kpi-top">
+                    <div class="kpi-label">SESSION TOTAL</div>
+                    <div id="pumpStatusBadge" class="kpi-badge online">Pump ON</div>
+                </div>
+                <div class="kpi-primary">
+                    <span id="totalConsumptionValue" class="kpi-num">678.7</span>
+                    <span class="kpi-unit">L</span>
+                </div>
+                <div class="kpi-secondary">Uptime: <strong id="systemUptimeDisplay">2h 18m</strong></div>
+            </div>
+        </section>
+
+        <!-- FLOW CHART -->
+        <section class="chart-section card">
+            <div class="card-hd">
+                <h2 class="section-title">📈 Real-time Flow Monitor</h2>
+                <div class="chart-legend-row">
+                    <span class="cl-item"><span class="cl-dot" style="background:#38bdf8;"></span>Source (L/min)</span>
+                    <span class="cl-item"><span class="cl-dot" style="background:#fb923c;"></span>Destination (L/min)</span>
+                    <span class="cl-item"><span class="cl-dot" style="background:#34d399;"></span>Src Total (L)</span>
+                    <span class="cl-item"><span class="cl-dot" style="background:#a78bfa;"></span>Dst Total (L)</span>
+                </div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="flowChart"></canvas>
+            </div>
+        </section>
+
+        <!-- CONTROLS + ALERTS -->
+        <section class="two-col">
+
+            <div class="card">
+                <div class="card-hd">
+                    <h2 class="section-title">⚡ System Controls</h2>
+                    <span id="pumpStatus" class="conn-indicator online">
+                        <span class="conn-dot"></span>
+                        <span id="pumpStatusText">Pump ON</span>
+                    </span>
+                </div>
+                <div class="controls-grid">
+                    <button id="pumpOnBtn" class="btn btn-success btn-icon"><span>🟢</span> Start Pump</button>
+                    <button id="pumpOffBtn" class="btn btn-danger btn-icon"><span>🔴</span> Stop Pump</button>
+                    <button id="resetSystemBtn" class="btn btn-warning btn-icon" style="grid-column:span 2;"><span>🔄</span> Reset System Counters</button>
+                </div>
+                <div class="status-table">
+                    <div class="st-row"><span>System Status</span><strong id="systemStatusText">NORMAL</strong></div>
+                    <div class="st-row"><span>Uptime</span><strong id="systemUptime">2h 18m</strong></div>
+                    <div class="st-row"><span>Connection</span><strong id="connectionStrengthText">Demo Mode</strong></div>
+                    <div class="st-row"><span>Last Update</span><strong id="lastUpdate">--:--:--</strong></div>
+                    <div class="st-row"><span>Data Source</span><strong id="dataSource">Demo (ESP32 Offline)</strong></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <h2 class="section-title">🚨 System Alerts</h2>
+                    <span id="alertCount" class="conn-indicator offline">
+                        <span class="conn-dot"></span>
+                        <span id="alertCountText">2 Active</span>
+                    </span>
+                </div>
+                <div id="leakCountdownAlert" class="leak-countdown" style="display:none;">
+                    <h4>🔍 Confirming Potential Leak</h4>
+                    <div class="countdown-row">
+                        <span id="countdownSeconds" class="cd-num">5</span>
+                        <span class="cd-label">seconds to confirm</span>
+                    </div>
+                    <div class="cd-bar-wrap"><div class="cd-bar" id="countdownBar" style="width:100%;"></div></div>
+                </div>
+                <div class="alert-list" id="alertsList"></div>
+            </div>
+
+        </section>
+
+        <!-- DAILY ANALYTICS -->
+        <section class="card">
+            <div class="card-hd">
+                <h2 class="section-title">📊 Daily Consumption Analytics</h2>
+                <select id="periodSelect" class="select-control">
+                    <option value="7">Last 7 Days</option>
+                    <option value="14">Last 14 Days</option>
+                    <option value="30">Last 30 Days</option>
+                </select>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="consumptionChart"></canvas>
+            </div>
+            <div class="consumption-summary">
+                <div class="cs-item"><span class="cs-label">Avg Daily Supply</span><strong id="avgSupply">--</strong></div>
+                <div class="cs-item"><span class="cs-label">Avg Daily Delivery</span><strong id="avgDelivery">--</strong></div>
+                <div class="cs-item"><span class="cs-label">Avg Daily Loss</span><strong id="avgLoss">--</strong></div>
+                <div class="cs-item"><span class="cs-label">Total Period Loss %</span><strong id="periodLoss">--</strong></div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+"use strict";
+
+// ══════════════════════════════════════════════
+//  DUMMY DATA ENGINE
+// ══════════════════════════════════════════════
+
+const DUMMY = {
+    // Seeded base values — drift over time
+    srcFlow:       12.4,
+    dstFlow:       11.9,
+    srcTotal:      347.2,
+    dstTotal:      331.5,
+    pumpOn:        true,
+    uptimeSec:     8280,          // ~2h 18m
+    leakState:     "none",        // "none" | "potential" | "confirmed"
+    leakReadings:  0,
+    scheduleLeakAt: Date.now() + 40_000,   // introduce a leak in 40 s
+    resolveLeakAt:  Date.now() + 90_000,   // resolve it after 50 s
+};
+
+// Generate one tick of sensor data
+function generateSensorTick() {
+    const now = Date.now();
+    DUMMY.uptimeSec += 3;
+
+    if (DUMMY.pumpOn) {
+        // Random walk
+        DUMMY.srcFlow = Math.max(8, Math.min(18,
+            DUMMY.srcFlow + (Math.random() - 0.49) * 0.4));
+
+        // Decide if a leak scenario is active
+        if (now > DUMMY.scheduleLeakAt && now < DUMMY.resolveLeakAt) {
+            // Simulate a leak: destination drops suddenly
+            DUMMY.dstFlow = Math.max(6, Math.min(12,
+                DUMMY.dstFlow + (Math.random() - 0.55) * 0.5));
+        } else {
+            // Normal — destination tracks source closely
+            DUMMY.dstFlow = Math.max(8, Math.min(18,
+                DUMMY.srcFlow * (0.96 + (Math.random() - 0.5) * 0.04)));
+        }
+
+        DUMMY.srcTotal += DUMMY.srcFlow / 20;   // per 3s tick
+        DUMMY.dstTotal += DUMMY.dstFlow / 20;
+    } else {
+        DUMMY.srcFlow = Math.max(0, DUMMY.srcFlow * 0.85);
+        DUMMY.dstFlow = Math.max(0, DUMMY.dstFlow * 0.85);
+    }
+
+    const diff     = DUMMY.srcFlow - DUMMY.dstFlow;
+    const litDiff  = DUMMY.srcTotal - DUMMY.dstTotal;
+    const lossPct  = DUMMY.srcTotal > 0 ? (litDiff / DUMMY.srcTotal) * 100 : 0;
+
+    // Leak logic
+    const threshold = 1.8;
+    if (diff > threshold && DUMMY.pumpOn) {
+        DUMMY.leakReadings = Math.min(DUMMY.leakReadings + 1, 8);
+        DUMMY.leakState = DUMMY.leakReadings >= 5 ? "confirmed" : "potential";
+    } else {
+        DUMMY.leakReadings = Math.max(0, DUMMY.leakReadings - 1);
+        if (DUMMY.leakReadings === 0) DUMMY.leakState = "none";
+    }
+
+    return {
+        sourceFlow:            +DUMMY.srcFlow.toFixed(2),
+        destFlow:              +DUMMY.dstFlow.toFixed(2),
+        sourceTotalLiters:     +DUMMY.srcTotal.toFixed(1),
+        destTotalLiters:       +DUMMY.dstTotal.toFixed(1),
+        flowDifferential:      +diff.toFixed(2),
+        literDifference:       +litDiff.toFixed(1),
+        lossPercentage:        +lossPct.toFixed(1),
+        uptime:                DUMMY.uptimeSec,
+        pumpStatus:            DUMMY.pumpOn ? "ON" : "OFF",
+        systemStatus:          DUMMY.leakState === "confirmed" ? "LEAK DETECTED" : "NORMAL",
+        leakDetected:          DUMMY.leakState === "confirmed",
+        potentialLeak:         DUMMY.leakState === "potential",
+        consecutiveLeakReadings: DUMMY.leakReadings,
+        simulated:             true,
+    };
+}
+
+// Generate daily consumption history
+function generateDailyData(days) {
+    const arr = [];
+    for (let i = days - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const supplied  = 800 + Math.random() * 600;
+        const loss      = supplied * (0.03 + Math.random() * 0.09);
+        const delivered = supplied - loss;
+        arr.push({ date: d.toISOString(), supplied: +supplied.toFixed(0), delivered: +delivered.toFixed(0), loss: +loss.toFixed(0) });
+    }
+    return arr;
+}
+
+// Pre-seeded alerts
+const SEED_ALERTS = [
+    {
+        id: "a1",
+        title: "High Flow Differential",
+        message: "Source–destination differential exceeded 2.1 L/min threshold for 15 seconds.",
+        severity: "high",
+        timestamp: new Date(Date.now() - 12 * 60_000).toISOString(),
+        resolved: false,
+    },
+    {
+        id: "a2",
+        title: "Pressure Fluctuation",
+        message: "Inlet pressure dropped below 0.8 bar momentarily at zone 3.",
+        severity: "medium",
+        timestamp: new Date(Date.now() - 38 * 60_000).toISOString(),
+        resolved: false,
+    },
+    {
+        id: "a3",
+        title: "Pump Restart Event",
+        message: "Automatic restart after brief overcurrent trip. System recovered normally.",
+        severity: "low",
+        timestamp: new Date(Date.now() - 2.5 * 3600_000).toISOString(),
+        resolved: true,
+        resolvedAt: new Date(Date.now() - 2.4 * 3600_000).toISOString(),
+    },
+];
+
+// ══════════════════════════════════════════════
+//  DASHBOARD CLASS
+// ══════════════════════════════════════════════
+
+class WaterDashboard {
+    constructor() {
+        this.flowChart        = null;
+        this.consumptionChart = null;
+        this.currentData      = null;
+        this.alerts           = [...SEED_ALERTS];
+        this.isLoggedIn       = false;
+        this.tickInterval     = null;
+        this.uptimeStart      = Date.now() - DUMMY.uptimeSec * 1000;
+
+        this.chartBuffer = {
+            labels: [], srcFlow: [], dstFlow: [], srcTotal: [], dstTotal: [], maxPoints: 60
+        };
+
+        this.init();
+    }
+
+    init() {
+        this.setupEventListeners();
+        // Show login on load
+        this.setDisplay("loginModal",    "flex");
+        this.setDisplay("welcomeScreen", "none");
+        this.setDisplay("dashboard",     "none");
+    }
+
+    // ── AUTH ──────────────────────────────────
+
+    showLoginModal() {
+        this.setDisplay("loginModal",    "flex");
+        this.setDisplay("welcomeScreen", "none");
+        this.setDisplay("dashboard",     "none");
+    }
+
+    showWelcomeScreen() {
+        this.setDisplay("loginModal",    "none");
+        this.setDisplay("welcomeScreen", "block");
+        this.setDisplay("dashboard",     "none");
+    }
+
+    showDashboard() {
+        this.setDisplay("loginModal",    "none");
+        this.setDisplay("welcomeScreen", "none");
+        this.setDisplay("dashboard",     "block");
+        this.initCharts();
+        this.loadConsumptionData();
+        this.renderAlerts();
+        this.startDummyFeed();
+        this.toast("✅ Connected to demo monitoring system", "success");
+    }
+
+    handleLogin(e) {
+        e.preventDefault();
+        const u = document.getElementById("username").value.trim();
+        const p = document.getElementById("password").value;
+        const errDiv = document.getElementById("loginError");
+        if (u === "admin" && p === "water2026") {
+            this.isLoggedIn = true;
+            errDiv.style.display = "none";
+            this.showDashboard();
+        } else {
+            errDiv.textContent   = "❌ Invalid credentials. Please try again.";
+            errDiv.style.display = "block";
+        }
+    }
+
+    handleLogout() {
+        this.isLoggedIn = false;
+        if (this.tickInterval) { clearInterval(this.tickInterval); this.tickInterval = null; }
+        this.showWelcomeScreen();
+    }
+
+    // ── DUMMY FEED ────────────────────────────
+
+    startDummyFeed() {
+        // Immediately push one tick then repeat every 3s
+        this.processTick();
+        this.tickInterval = setInterval(() => this.processTick(), 3000);
+
+        // Randomly inject new alert events
+        this.scheduleRandomAlerts();
+    }
+
+    processTick() {
+        const data = generateSensorTick();
+        this.currentData = data;
+        this.updateUI(data);
+    }
+
+    scheduleRandomAlerts() {
+        // Fire a new alert after a random delay (25–60 s)
+        const delay = 25_000 + Math.random() * 35_000;
+        setTimeout(() => {
+            if (!this.isLoggedIn) return;
+            const newAlert = {
+                id: `a${Date.now()}`,
+                title: "Flow Anomaly Detected",
+                message: `Destination flow dropped 12% below baseline at ${new Date().toLocaleTimeString()}.`,
+                severity: "high",
+                timestamp: new Date().toISOString(),
+                resolved: false,
+            };
+            this.alerts.unshift(newAlert);
+            this.renderAlerts();
+            this.toast(`🚨 ${newAlert.title}: ${newAlert.message}`, "error");
+            // Auto-resolve after 30 s
+            setTimeout(() => {
+                newAlert.resolved  = true;
+                newAlert.resolvedAt = new Date().toISOString();
+                this.renderAlerts();
+                this.toast("✅ Alert auto-resolved: Flow Anomaly", "success");
+            }, 30_000);
+        }, delay);
+    }
+
+    // ── UI UPDATER ────────────────────────────
+
+    updateUI(data) {
+        // KPI values
+        this.setText("sourceFlowValue",      data.sourceFlow.toFixed(2));
+        this.setText("destFlowValue",        data.destFlow.toFixed(2));
+        this.setText("sourceTotalValue",     data.sourceTotalLiters.toFixed(1));
+        this.setText("destTotalValue",       data.destTotalLiters.toFixed(1));
+        this.setText("totalConsumptionValue",(data.sourceTotalLiters + data.destTotalLiters).toFixed(1));
+        this.setText("flowDifferentialValue",data.flowDifferential.toFixed(2));
+        this.setText("literDifferenceValue", data.literDifference.toFixed(1));
+        this.setText("lossPercentageValue",  data.lossPercentage.toFixed(1));
+
+        // Uptime
+        const fmt = this.formatUptime(data.uptime);
+        this.setText("systemUptimeDisplay", fmt);
+        this.setText("systemUptime",        fmt);
+
+        // Status
+        this.setText("systemStatusText",       data.systemStatus);
+        this.setText("connectionStrengthText", "Demo Mode");
+        this.setText("dataSource",             "Demo (ESP32 Offline)");
+
+        // Timestamp
+        const ts = new Date().toLocaleTimeString();
+        this.setText("lastUpdate",     ts);
+        this.setText("lastUpdateText", ts);
+
+        // Pump
+        this.updatePumpUI(data.pumpStatus === "ON");
+
+        // Source/dest badges
+        const srcBadge = document.getElementById("sourceStatus");
+        const dstBadge = document.getElementById("destStatus");
+        if (srcBadge) { srcBadge.textContent = data.sourceFlow > 0.1 ? "Active" : "No Flow"; srcBadge.className = data.sourceFlow > 0.1 ? "kpi-badge success" : "kpi-badge offline"; }
+        if (dstBadge) { dstBadge.textContent = data.destFlow   > 0.1 ? "Active" : "No Flow"; dstBadge.className = data.destFlow   > 0.1 ? "kpi-badge success" : "kpi-badge offline"; }
+
+        // Leak
+        this.updateLeakState(data);
+
+        // Feed chart
+        this.pushChartPoint(data, new Date());
+    }
+
+    updateLeakState(data) {
+        const diffCard  = document.getElementById("diffCard");
+        const srcCard   = document.getElementById("sourceCard");
+        const countdown = document.getElementById("leakCountdownAlert");
+        const diffBadge = document.getElementById("diffStatus");
+
+        if (data.leakDetected) {
+            diffCard?.classList.add("leak-alert");
+            srcCard?.classList.add("leak-alert");
+            if (diffBadge) { diffBadge.textContent = "LEAK DETECTED"; diffBadge.className = "kpi-badge offline"; }
+            if (countdown) countdown.style.display = "none";
+        } else if (data.potentialLeak) {
+            diffCard?.classList.remove("leak-alert");
+            if (diffBadge) { diffBadge.textContent = "Potential Leak"; diffBadge.className = "kpi-badge warning"; }
+            if (countdown) {
+                countdown.style.display = "block";
+                const remaining = Math.max(0, 5 - data.consecutiveLeakReadings);
+                this.setText("countdownSeconds", remaining.toString());
+                const bar = document.getElementById("countdownBar");
+                if (bar) bar.style.width = `${(remaining / 5) * 100}%`;
+            }
+        } else {
+            diffCard?.classList.remove("leak-alert");
+            srcCard?.classList.remove("leak-alert");
+            if (diffBadge) { diffBadge.textContent = "Normal"; diffBadge.className = "kpi-badge success"; }
+            if (countdown) countdown.style.display = "none";
+        }
+    }
+
+    updatePumpUI(isOn) {
+        const indicator = document.getElementById("pumpStatus");
+        const badge     = document.getElementById("pumpStatusBadge");
+        const label     = document.getElementById("pumpStatusText");
+        const cls       = isOn ? "online" : "offline";
+        const text      = isOn ? "Pump ON" : "Pump OFF";
+        [indicator, badge].forEach(el => { if (el) el.className = `conn-indicator ${cls}`; });
+        if (label) label.textContent = text;
+        if (badge) badge.textContent = text;
+    }
+
+    controlPump(action) {
+        if (action === "on"  && DUMMY.leakState === "confirmed") {
+            if (!confirm("⚠️ A leak was detected. Start pump anyway?")) return;
+        }
+        DUMMY.pumpOn = (action === "on");
+        const isOn = DUMMY.pumpOn;
+        this.updatePumpUI(isOn);
+        this.toast(`⚡ Pump turned ${isOn ? "ON" : "OFF"} (simulated)`, isOn ? "success" : "info");
+    }
+
+    resetSystem() {
+        if (!confirm("Reset the system?\n\n• All session counters reset to 0\n• Leak state cleared\n\nThis cannot be undone.")) return;
+        DUMMY.srcTotal    = 0;
+        DUMMY.dstTotal    = 0;
+        DUMMY.leakState   = "none";
+        DUMMY.leakReadings= 0;
+        this.chartBuffer  = { labels:[], srcFlow:[], dstFlow:[], srcTotal:[], dstTotal:[], maxPoints:60 };
+        if (this.flowChart) {
+            this.flowChart.data.labels = [];
+            this.flowChart.data.datasets.forEach(d => d.data = []);
+            this.flowChart.update();
+        }
+        this.alerts = [];
+        this.renderAlerts();
+        this.toast("🔄 System reset — all counters cleared", "success");
+        setTimeout(() => this.loadConsumptionData(), 500);
+    }
+
+    // ── CHARTS ────────────────────────────────
+
+    initCharts() {
+        this.initFlowChart();
+        this.initConsumptionChart();
+    }
+
+    initFlowChart() {
+        const ctx = document.getElementById("flowChart");
+        if (!ctx || this.flowChart) return;
+        this.flowChart = new Chart(ctx.getContext("2d"), {
+            type: "line",
+            data: {
+                labels: [],
+                datasets: [
+                    this.makeDS("Source Flow (L/min)", "#38bdf8", true),
+                    this.makeDS("Dest Flow (L/min)",   "#fb923c", true),
+                    this.makeDS("Src Total (L)",        "#34d399", false, true),
+                    this.makeDS("Dst Total (L)",        "#a78bfa", false, true),
+                ],
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                animation: { duration: 200 },
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "#111827", titleColor: "#94a3b8",
+                        bodyColor: "#f1f5f9", borderColor: "rgba(255,255,255,0.08)", borderWidth: 1,
+                    },
+                },
+                scales: {
+                    x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#475569", font: { size: 10 }, maxTicksLimit: 8 } },
+                    y: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#475569", font: { size: 10 } },
+                         title: { display: true, text: "L/min", color: "#475569", font: { size: 10 } } },
+                    y1: { position: "right", grid: { drawOnChartArea: false },
+                          ticks: { color: "#475569", font: { size: 10 } },
+                          title: { display: true, text: "Litres (total)", color: "#475569", font: { size: 10 } } },
+                },
+            },
+        });
+    }
+
+    makeDS(label, color, fill = false, secondary = false) {
+        return {
+            label, data: [], borderColor: color,
+            backgroundColor: fill ? `${color}22` : "transparent",
+            borderWidth: 2, pointRadius: 0, tension: 0.35,
+            yAxisID: secondary ? "y1" : "y", fill,
+        };
+    }
+
+    pushChartPoint(data, time) {
+        const b  = this.chartBuffer;
+        const ts = time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        b.labels.push(ts);
+        b.srcFlow.push(data.sourceFlow);
+        b.dstFlow.push(data.destFlow);
+        b.srcTotal.push(data.sourceTotalLiters);
+        b.dstTotal.push(data.destTotalLiters);
+        if (b.labels.length > b.maxPoints) {
+            ["labels","srcFlow","dstFlow","srcTotal","dstTotal"].forEach(k => b[k].shift());
+        }
+        if (!this.flowChart) return;
+        const ds = this.flowChart.data.datasets;
+        this.flowChart.data.labels = [...b.labels];
+        ds[0].data = [...b.srcFlow];
+        ds[1].data = [...b.dstFlow];
+        ds[2].data = [...b.srcTotal];
+        ds[3].data = [...b.dstTotal];
+        this.flowChart.update("none");
+    }
+
+    initConsumptionChart() {
+        const ctx = document.getElementById("consumptionChart");
+        if (!ctx || this.consumptionChart) return;
+        this.consumptionChart = new Chart(ctx.getContext("2d"), {
+            type: "bar",
+            data: {
+                labels: [],
+                datasets: [
+                    { label: "Supplied (L)",  data: [], backgroundColor: "rgba(56,189,248,0.55)", borderColor: "#38bdf8", borderWidth: 1 },
+                    { label: "Delivered (L)", data: [], backgroundColor: "rgba(52,211,153,0.55)", borderColor: "#34d399", borderWidth: 1 },
+                    { label: "Loss (L)",      data: [], backgroundColor: "rgba(248,113,113,0.55)", borderColor: "#f87171", borderWidth: 1 },
+                ],
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: "index", intersect: false },
+                plugins: {
+                    legend: { labels: { color: "#94a3b8", font: { size: 11 } } },
+                    tooltip: {
+                        backgroundColor: "#111827", titleColor: "#94a3b8",
+                        bodyColor: "#f1f5f9", borderColor: "rgba(255,255,255,0.08)", borderWidth: 1,
+                    },
+                },
+                scales: {
+                    x: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#475569", font: { size: 10 } } },
+                    y: { grid: { color: "rgba(255,255,255,0.04)" }, ticks: { color: "#475569", font: { size: 10 } },
+                         title: { display: true, text: "Litres", color: "#475569", font: { size: 10 } } },
+                },
+            },
+        });
+    }
+
+    loadConsumptionData() {
+        const days = parseInt(document.getElementById("periodSelect")?.value || 7);
+        const data = generateDailyData(days);
+        this.updateConsumptionChart(data);
+    }
+
+    updateConsumptionChart(data) {
+        if (!this.consumptionChart || !data?.length) return;
+        const labels    = data.map(d => new Date(d.date).toLocaleDateString([], { month: "short", day: "numeric" }));
+        const supplied  = data.map(d => d.supplied);
+        const delivered = data.map(d => d.delivered);
+        const loss      = data.map(d => d.loss);
+
+        this.consumptionChart.data.labels             = labels;
+        this.consumptionChart.data.datasets[0].data   = supplied;
+        this.consumptionChart.data.datasets[1].data   = delivered;
+        this.consumptionChart.data.datasets[2].data   = loss;
+        this.consumptionChart.update();
+
+        const avg = arr => (arr.reduce((a,b) => a+b, 0) / arr.length).toFixed(0);
+        const totS = supplied.reduce((a,b) => a+b, 0);
+        const totL = loss.reduce((a,b) => a+b, 0);
+        this.setText("avgSupply",   `${avg(supplied)} L`);
+        this.setText("avgDelivery", `${avg(delivered)} L`);
+        this.setText("avgLoss",     `${avg(loss)} L`);
+        this.setText("periodLoss",  `${((totL/totS)*100).toFixed(1)}%`);
+    }
+
+    // ── ALERTS ────────────────────────────────
+
+    renderAlerts() {
+        const list    = document.getElementById("alertsList");
+        const counter = document.getElementById("alertCountText");
+        const countEl = document.getElementById("alertCount");
+        if (!list) return;
+
+        const active   = this.alerts.filter(a => !a.resolved);
+        const resolved = this.alerts.filter(a =>  a.resolved).slice(0, 4);
+        if (counter) counter.textContent = `${active.length} Active`;
+        if (countEl) countEl.className = `conn-indicator ${active.length > 0 ? "offline" : "online"}`;
+
+        if (this.alerts.length === 0) {
+            list.innerHTML = '<div class="no-alerts">✅ No active alerts — system operating normally</div>';
+            return;
+        }
+        list.innerHTML = [...active, ...resolved].map(a => `
+            <div class="alert-item ${(a.severity === "high" ? "high" : a.severity === "medium" ? "medium" : "")} ${a.resolved ? "resolved" : ""}">
+                <div>
+                    <h4>${a.title}</h4>
+                    <div class="alert-msg">${a.message}</div>
+                    <div class="alert-time">
+                        ${new Date(a.timestamp).toLocaleString()}
+                        ${a.resolved ? ` → Resolved ${new Date(a.resolvedAt).toLocaleTimeString()}` : ""}
+                    </div>
+                </div>
+                ${!a.resolved ? `<button class="btn-resolve" onclick="dashboard.resolveAlert('${a.id}')">Resolve</button>` : ""}
+            </div>
+        `).join("");
+    }
+
+    resolveAlert(id) {
+        const a = this.alerts.find(a => a.id === id);
+        if (a) { a.resolved = true; a.resolvedAt = new Date().toISOString(); }
+        this.renderAlerts();
+        this.toast("✅ Alert resolved", "success");
+    }
+
+    // ── HELPERS ───────────────────────────────
+
+    setupEventListeners() {
+        this.on("loginBtn",       "click",  () => this.showLoginModal());
+        this.on("loginBtnHero",   "click",  () => this.showLoginModal());
+        this.on("loginForm",      "submit", (e) => this.handleLogin(e));
+        this.on("logoutBtn",      "click",  () => this.handleLogout());
+        this.on("pumpOnBtn",      "click",  () => this.controlPump("on"));
+        this.on("pumpOffBtn",     "click",  () => this.controlPump("off"));
+        this.on("resetSystemBtn", "click",  () => this.resetSystem());
+        this.on("periodSelect",   "change", () => this.loadConsumptionData());
+    }
+
+    on(id, event, fn) { const el = document.getElementById(id); if (el) el.addEventListener(event, fn); }
+    setText(id, v)    { const el = document.getElementById(id); if (el) el.textContent = v; }
+    setDisplay(id, v) { const el = document.getElementById(id); if (el) el.style.display = v; }
+    formatUptime(s)   { const h = Math.floor(s/3600); const m = Math.floor((s%3600)/60); return `${h}h ${m.toString().padStart(2,"0")}m`; }
+
+    toast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        if (!container) return;
+        const icons = { success:"✅", error:"🔴", warning:"⚠️", info:"ℹ️" };
+        const t = document.createElement("div");
+        t.className = `toast ${type}`;
+        t.innerHTML = `<span>${icons[type]||"ℹ️"}</span><span>${message}</span>`;
+        container.appendChild(t);
+        setTimeout(() => {
+            t.style.animation = "toastOut 0.3s ease forwards";
+            setTimeout(() => t.remove(), 300);
+        }, 5000);
+    }
+}
+
+let dashboard;
+document.addEventListener("DOMContentLoaded", () => {
+    dashboard = new WaterDashboard();
+    window.dashboard = dashboard;
+});
+</script>
+</body>
+</html>
